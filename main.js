@@ -90,7 +90,7 @@
   const cur=$('#cursor'); let cx=0,cy=0,tx=0,ty=0;
   addEventListener('pointermove',e=>{tx=e.clientX;ty=e.clientY});
   (function loop(){cx+=(tx-cx)*.18;cy+=(ty-cy)*.18;cur.style.transform=`translate(${cx}px,${cy}px)`;requestAnimationFrame(loop)})();
-  $$('a,button,.card,.gallery,.exp-card,.p-item').forEach(el=>{
+  $$('a,button,.card,.gallery,.exp-card').forEach(el=>{
     el.addEventListener('pointerenter',()=>cur.classList.add('big'));
     el.addEventListener('pointerleave',()=>cur.classList.remove('big'));
   });
