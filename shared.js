@@ -12,7 +12,7 @@
     <li><a href="products.html">商品一覧</a></li>
     <li><a href="about.html">ブランドについて</a></li>
     <li><a href="contact.html">お問い合わせ</a></li>
-    <li><a class="nav-cta" href="contact.html">見積もり</a></li>
+    <li><a class="nav-cta" href="simulator.html">見積もり</a></li>
   </ul>
 </nav>`;
 
