@@ -415,3 +415,16 @@ nav a.nav-cta:hover{background:var(--wood-dark)}
 .prod-act{display:inline-block;margin-top:14px;padding-bottom:3px;border-bottom:1px solid var(--wood);color:var(--wood-dark);font-weight:500;font-size:.9rem;letter-spacing:.06em}
 .prod-act:hover{opacity:.7}
 .pd-sub{display:inline-block;margin-left:22px;color:var(--wood-dark);font-size:.88rem;border-bottom:1px solid currentColor;padding-bottom:2px}
+
+/* ===== ブランドについて：画像を大きく ===== */
+.ab-hero{margin-top:clamp(28px,5vw,56px)}
+.ab-hero img{width:100%;aspect-ratio:16/8;object-fit:cover;border-radius:4px}
+.about .ab-quote{position:relative;width:min(760px,88%);margin:-9vw 0 0 clamp(0px,6vw,80px);padding:clamp(20px,3vw,40px) clamp(20px,3vw,40px) 0 0;border-left:0;background:var(--bg);font-size:clamp(1.2rem,2.4vw,1.75rem);line-height:1.9;max-width:none}
+.ab-row{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,72px);align-items:center;margin-top:clamp(48px,8vw,110px)}
+.ab-row.rev figure{order:2}
+.ab-row figure img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px}
+.ab-row p{font-size:1rem;line-height:2.1}
+.ab-wide{margin-top:clamp(48px,8vw,110px)}
+.ab-wide img{width:100%;aspect-ratio:16/8;object-fit:cover;border-radius:4px}
+.ab-wide p{margin-top:22px;font-size:1rem;line-height:2}
+@media(max-width:768px){.ab-hero img{aspect-ratio:4/3}.about .ab-quote{width:92%;margin-top:-14vw}.ab-row{grid-template-columns:1fr}.ab-row.rev figure{order:0}}
