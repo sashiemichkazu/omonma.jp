@@ -303,7 +303,7 @@ header.open .lg-dark{display:block}
 .ab-text{max-width:720px}
 .ab-text p{margin-bottom:22px;line-height:2.05}
 .members{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:28px}
-.member{background:var(--bg-alt,#f3ece1);border-radius:6px;padding:30px 28px 34px}
+.member{background:none;padding:0}
 .m-en{font-family:var(--en);font-style:italic;color:var(--wood);letter-spacing:.12em;font-size:.95rem}
 .member h3{font-size:1.25rem;font-weight:700;margin:8px 0 12px;letter-spacing:.04em}
 .member p{font-size:.9rem;line-height:1.95}
@@ -430,3 +430,8 @@ nav a.nav-cta:hover{background:var(--wood-dark)}
 .ab-wide img{width:100%;aspect-ratio:16/8;object-fit:cover;border-radius:4px}
 .ab-wide p{margin-top:22px;font-size:1rem;line-height:2}
 @media(max-width:768px){.ab-hero img{aspect-ratio:4/3}.ab-hero img{aspect-ratio:3/4}.about .ab-hero .ab-quote{font-size:1rem;line-height:1.85}.ab-row{grid-template-columns:1fr}.ab-row.rev figure{order:0}}
+
+/* ===== メンバー近影（正方形）：images/member-designer.jpg / member-craftsman.jpg / member-childcare.jpg を置くと表示 ===== */
+.m-photo{aspect-ratio:1/1;margin:0 0 18px;border-radius:4px;overflow:hidden;background:#e6dccd;display:flex;align-items:center;justify-content:center;position:relative}
+.m-photo::before{content:"PHOTO";font-family:var(--en);font-style:italic;letter-spacing:.16em;color:#a99a86;font-size:.9rem}
+.m-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:none}
