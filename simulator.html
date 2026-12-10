@@ -423,6 +423,7 @@ const GAP    = 0.3;  // 引き出しのすき間(cm)
 const TIER_H = 17;   // 1段あたりの高さ(cm)　※高さ＝脚15＋板4＋段数×17
 // 角の丸み(cm)：実物写真のように「少しだけ」。大きくするとやわらかく、0で角張ります
 const R_TOP = 1.0, R_BOARD = 1.0, R_FRONT = 1.0;
+const R_CASE = 3.0;   // 本体の四隅の丸み(cm)。大きいほど「角のない」見た目になります
 const BIG_CHANGE = 20000;   // この金額以上の増減は、バーの変更理由を濃く表示する（円・仮）
 /* ============================================================ */
 
@@ -532,19 +533,29 @@ function resize(){
   camera.updateProjectionMatrix();
 }
 
-function woodTexture(base, vertical){
+function woodTexture(base, vertical, size = 1024){
   const c = document.createElement("canvas");
-  c.width = c.height = 512;
+  c.width = c.height = size;
   const g = c.getContext("2d");
+  const k = size / 512;
   g.fillStyle = base;
-  g.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 260; i++){
-    const pos = Math.random() * 512, amp = 3 + Math.random() * 8, ph = Math.random() * 6.28;
-    const fr = 0.004 + Math.random() * 0.01, dark = Math.random() < 0.5;
-    g.strokeStyle = (dark ? "rgba(60,35,15," : "rgba(255,230,190,") + (0.04 + Math.random() * 0.10) + ")";
-    g.lineWidth = 0.5 + Math.random() * 2.2;
+  g.fillRect(0, 0, size, size);
+  // 色のゆるやかなムラ（板ごとの色味の違い）
+  for (let i = 0; i < 14; i++){
+    const pos = Math.random() * size, wd = (20 + Math.random() * 70) * k;
+    const gr = vertical ? g.createLinearGradient(pos - wd, 0, pos + wd, 0) : g.createLinearGradient(0, pos - wd, 0, pos + wd);
+    const col = Math.random() < 0.5 ? "60,35,15" : "255,230,190";
+    gr.addColorStop(0, `rgba(${col},0)`); gr.addColorStop(0.5, `rgba(${col},${0.015 + Math.random() * 0.03})`); gr.addColorStop(1, `rgba(${col},0)`);
+    g.fillStyle = gr; g.fillRect(0, 0, size, size);
+  }
+  // 細い木目の線（細く・弱く・なめらかに）
+  for (let i = 0; i < 520; i++){
+    const pos = Math.random() * size, amp = (2 + Math.random() * 6) * k, ph = Math.random() * 6.28;
+    const fr = (0.002 + Math.random() * 0.005) / k, dark = Math.random() < 0.55;
+    g.strokeStyle = (dark ? "rgba(70,40,18," : "rgba(255,235,200,") + (0.025 + Math.random() * 0.07) + ")";
+    g.lineWidth = (0.4 + Math.random() * 1.1) * k;
     g.beginPath();
-    for (let s = 0; s <= 512; s += 16){
+    for (let s = 0; s <= size; s += 8){
       const off = Math.sin(s * fr * 6.28 + ph) * amp;
       const x = vertical ? pos + off : s, y = vertical ? s : pos + off;
       s === 0 ? g.moveTo(x, y) : g.lineTo(x, y);
@@ -553,25 +564,55 @@ function woodTexture(base, vertical){
   }
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  tex.anisotropy = renderer ? renderer.capabilities.getMaxAnisotropy() : 8;
   return tex;
 }
 function getMats(i){
   if (!matCache[i]){
     const gr = SETTINGS.grades[i];
     const mk = v => new THREE.MeshStandardMaterial({ map: woodTexture(gr.color, v), roughness: gr.rough, metalness: 0 });
-    matCache[i] = { H: mk(false), V: mk(true) };   // H=横木目 / V=縦木目
+    const H = mk(false);
+    // 外枠（角丸の一体フレーム）用：大きな1枚の木目を、実寸(140cm四方)に合わせて貼る
+    const tt = woodTexture(gr.color, false, 1024);
+    tt.repeat.set(1 / 140, 1 / 140);
+    tt.offset.set(0.5, 0.5);
+    tt.needsUpdate = true;
+    const F = new THREE.MeshStandardMaterial({ map: tt, roughness: gr.rough, metalness: 0 });
+    matCache[i] = { H, V: mk(true), F };   // H=横木目 / V=縦木目 / F=外枠
   }
   return matCache[i];
 }
 // r＝角の丸み(cm)。薄い板でも崩れないよう、いちばん薄い辺の48%までに抑える。0なら角のある箱
 function box(parent, w, h, d, x, y, z, mat, r = 0){
   const rr = Math.min(r, Math.min(w, h, d) * 0.48);
-  const geo = (RoundedBoxGeometry && rr > 0.05) ? new RoundedBoxGeometry(w, h, d, 4, rr) : new THREE.BoxGeometry(w, h, d);
+  const geo = (RoundedBoxGeometry && rr > 0.05) ? new RoundedBoxGeometry(w, h, d, 6, rr) : new THREE.BoxGeometry(w, h, d);
   const m = new THREE.Mesh(geo, mat);
   m.position.set(x, y, z);
   m.castShadow = true; m.receiveShadow = true;
   parent.add(m);
+  return m;
+}
+// 本体の外枠：前から見て四隅が丸い「ふち」を、奥行き方向に押し出して作る（継ぎ目・角が出ない）
+function roundedFrame(W, hh, D, t, y0, mat){
+  const R = R_CASE, bt = 0.5;                       // R＝角の丸み(cm) / bt＝前後の縁のまるみ
+  const w = W - 2 * bt, h = hh - 2 * bt, x0 = -w / 2, y1 = -h / 2;
+  const sh = new THREE.Shape();
+  sh.moveTo(x0 + R, y1);
+  sh.lineTo(x0 + w - R, y1); sh.absarc(x0 + w - R, y1 + R, R, -Math.PI / 2, 0, false);
+  sh.lineTo(x0 + w, y1 + h - R); sh.absarc(x0 + w - R, y1 + h - R, R, 0, Math.PI / 2, false);
+  sh.lineTo(x0 + R, y1 + h); sh.absarc(x0 + R, y1 + h - R, R, Math.PI / 2, Math.PI, false);
+  sh.lineTo(x0, y1 + R); sh.absarc(x0 + R, y1 + R, R, Math.PI, Math.PI * 1.5, false);
+  const hole = new THREE.Path();
+  const hx = -(W - 2 * t) / 2, hy = -(hh - 2 * t) / 2, hw = W - 2 * t, hhh = hh - 2 * t;
+  hole.moveTo(hx, hy); hole.lineTo(hx, hy + hhh); hole.lineTo(hx + hw, hy + hhh); hole.lineTo(hx + hw, hy); hole.lineTo(hx, hy);
+  sh.holes.push(hole);
+  const geo = new THREE.ExtrudeGeometry(sh, {
+    depth: D - 2 * bt, bevelEnabled: true, bevelThickness: bt, bevelSize: bt, bevelOffset: 0, bevelSegments: 4, curveSegments: 16
+  });
+  geo.translate(0, 0, -(D - 2 * bt) / 2);
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(0, y0 + hh / 2, 0);
+  m.castShadow = true; m.receiveShadow = true;
   return m;
 }
 function build3d(W, D, H, N, gi){
@@ -580,12 +621,10 @@ function build3d(W, D, H, N, gi){
     o.traverse(m => { if (m.geometry) m.geometry.dispose(); });
   }
   drawers = [];
-  const { H: mH, V: mV } = getMats(gi);
+  const { H: mH, V: mV, F: mF } = getMats(gi);
   const caseH = H - LEG_H, yc = LEG_H + caseH / 2;
 
-  box(group, W + 1, T, D + 1, 0, H - T / 2, 0, mH, R_TOP);                                   // 天板
-  box(group, W, T, D, 0, LEG_H + T / 2, 0, mH, R_BOARD);                                       // 底板
-  for (const s of [-1, 1]) box(group, T, caseH - 2 * T, D, s * (W / 2 - T / 2), yc, 0, mV, R_BOARD);  // 側板
+  group.add(roundedFrame(W, caseH, D, T, LEG_H, mF));   // 本体の外枠（天板・側板・底板を、角のない一体フレームに）
   box(group, W - 2 * T, caseH - 2 * T, 0.8, 0, yc, -D / 2 + 0.4, mV);                 // 背板
 
   const lx = W / 2 - 6, lz = D / 2 - 6;
