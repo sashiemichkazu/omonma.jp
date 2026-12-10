@@ -701,7 +701,7 @@ function calcRows(e, g, sh){
     `<tr><th>小計</th><td>${yen(e.sub)}</td></tr>` +
     `<tr><th>仕上げ（${g.name}）</th><td>× ${e.rate}</td></tr>` +
     `<tr class="sum"><th>本体価格</th><td>${yen(e.total)}</td></tr>` +
-    `<tr><th>送料${sh.rank ? "（" + sh.rank + "ランク）" : ""}</th><td>${shipTxt}</td></tr>` +
+    `<tr><th>送料</th><td>${shipTxt}</td></tr>` +
     `<tr><th>設置費</th><td>別途</td></tr>` +
     `<tr class="total"><th>合計（税込）</th><td>${yen(e.total + (sh.fee || 0))}</td></tr>`;
 }
@@ -713,7 +713,6 @@ function changeReason(key, from, cur){
   if (key === "N") t = `段数 ${from.N}→${cur.N}`;
   if (key === "G") t = `仕上げ ×${SETTINGS.grades[from.gi].rate}→×${SETTINGS.grades[cur.gi].rate}`;
   if (key === "S") return cur.dest === null ? "お届け先 未選択" : `お届け先 ${SHIP.dests[cur.dest]}`;
-  if (cur.dest !== null && from.rank !== cur.rank && cur.rank) t += `、送料${from.rank || "-"}→${cur.rank}ランク`;
   return t;
 }
 
@@ -772,7 +771,7 @@ function update(key){
 ${N}段チェスト（引き出し${e.drawerCount}個）
 仕上げ：${g.name}（${g.desc}）
 本体価格：約 ${yen(e.total)}
-送料：${sh.fee !== null ? SHIP.dests[dest] + "お届け（" + rank + "ランク）" + yen(sh.fee) : "お届け先 未選択"}
+送料：${sh.fee !== null ? SHIP.dests[dest] + "お届け " + yen(sh.fee) : "お届け先 未選択"}
 合計：約 ${yen(grand)}（税込・目安・設置費別）`;
   const href = "contact.html?message=" + encodeURIComponent(currentText);
   document.querySelectorAll(".js-go").forEach(a => { a.href = href; });
