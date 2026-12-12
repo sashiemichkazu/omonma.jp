@@ -45,7 +45,7 @@
     bar.style.transform=`scaleX(${max>0?y/max:0})`;
     header.classList.toggle('solid',sub||y>80);
     header.classList.toggle('top',!sub&&y<=80);
-    header.classList.toggle('hide',y>lastY&&y>400&&!header.classList.contains('open'));
+    header.classList.remove('hide');
     lastY=y;
     if(!reduce){
       para.forEach(el=>{
