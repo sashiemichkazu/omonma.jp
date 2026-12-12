@@ -401,7 +401,7 @@ input[type=range]:focus-visible { outline: 1px solid var(--wood); outline-offset
   var h=document.getElementById('header'), mb=document.getElementById('menuBtn'), last=0;
   addEventListener('scroll',function(){
     var y=scrollY;
-    h.classList.toggle('hide', y>last && y>400 && !h.classList.contains('open'));
+    h.classList.remove('hide');
     last=y;
   },{passive:true});
   function setMenu(o){h.classList.toggle('open',o);document.body.classList.toggle('menu-open',o);mb.setAttribute('aria-expanded',String(o))}
