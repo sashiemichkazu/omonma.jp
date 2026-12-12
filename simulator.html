@@ -9,47 +9,41 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
 <style>
-/* ── 色：紙・墨・茶の3系統。区切りは線ではなく「面の色の差」と余白で作る ── */
+/* ── 色・フォント・文字サイズ・余白は、本サイト（style.css）の値をそのまま使用 ── */
 :root {
-  --bg: #FAF7F2; --face: #EFE8DA; --face-2: #E3DAC8; --bg-dark: #1C1710;
-  --fg: #1C1710; --fg-mid: #5A5248; --fg-dim: #8C8478;
-  --accent: #8A6840;
-  --wood: #B08A5E; --wood-lt: #CBA97E;
-  --head: 'Noto Sans JP', 'Hiragino Sans', system-ui, sans-serif;
-  --body: 'Noto Sans JP', 'Hiragino Sans', system-ui, sans-serif;
-  /* 本サイトのヘッダー・フッター用 */
-  --ink: #2b231c; --en: 'Cormorant Garamond', serif; --ease: cubic-bezier(.22,1,.36,1); --wood-dark: #5a3d27;
+  --bg: #f6f1e9;            /* 背景（生成り） */
+  --ink: #2b231c;           /* 文字色 */
+  --wood: #9a6b43;          /* ブランドの茶 */
+  --wood-dark: #5a3d27;
+  --line: rgba(43,35,28,.15);
+  --sans: 'Noto Sans JP', sans-serif;
+  --en: 'Cormorant Garamond', serif;
+  --ease: cubic-bezier(.22,1,.36,1);
   --nav-h: 76px;
+  --gx: clamp(20px, 5vw, 60px);                 /* 左右の余白 */
+  /* 文字サイズは3段階だけ */
+  --fs-s: .85rem;                               /* 小：注記だけ */
+  --fs-m: 1.15rem;                               /* 中：本文・値 */
+  --fs-t: clamp(1.45rem, 2.6vw, 1.7rem);        /* 見出し・値（寸法／仕上げ／幅 など） */
+  --fs-l: clamp(2rem, 4.4vw, 3.2rem);             /* 大：見出し・合計金額 */
+  /* 料金まわり（以前のデザイン）用 */
+  --fg: #1C1710; --fg-mid: #5A5248; --fg-dim: #8C8478; --accent: #8A6840;
+  --face: #EFE8DA; --face-2: #E3DAC8; --bg-dark: #1C1710;
   color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #161210; --face: #231D18; --face-2: #2E2721; --bg-dark: #0C0A08;
-    --fg: #EDE8DC; --fg-mid: #B0A898; --fg-dim: #8A8074;
-    --accent: #C8A060; --wood: #8A6A44; --wood-lt: #A07F55;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #161210; --face: #231D18; --face-2: #2E2721; --bg-dark: #0C0A08;
-  --fg: #EDE8DC; --fg-mid: #B0A898; --fg-dim: #8A8074;
-  --accent: #C8A060; --wood: #8A6A44; --wood-lt: #A07F55;
-  color-scheme: dark;
 }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 [hidden] { display: none !important; }
 html { scroll-behavior: smooth; scroll-padding-bottom: calc(var(--bar-h, 0px) + 12px); }
 body {
-  background: var(--bg); color: var(--fg);
-  font-family: var(--body); font-size: 1rem;
-  font-weight: 400; line-height: 1.75; line-break: strict;
+  background: var(--bg); color: var(--ink);
+  font-family: var(--sans); font-size: var(--fs-m);
+  font-weight: 400; line-height: 1.9; line-break: strict; -webkit-font-smoothing: antialiased;
 }
 img { max-width: 100%; display: block; }
 a { color: inherit; text-decoration: none; }
 button { font-family: inherit; }
 p, li, h1 { word-break: auto-phrase; text-wrap: pretty; }
 h1 { text-wrap: balance; }
-.side { --gx: clamp(1rem, 5vw, 4rem); }
 
 /* ── ヘッダー（本サイトと同じ） ── */
 #header{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:14px clamp(20px,4vw,56px);background:rgba(246,241,233,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--ink);transition:transform .6s var(--ease)}
@@ -75,84 +69,82 @@ body.menu-open{overflow:hidden}
   #header.open nav{opacity:1;pointer-events:auto}
 }
 
-/* ── ページ先頭：見出しだけを大きく ── */
-.page-head { padding: calc(var(--nav-h) + clamp(2rem, 6vh, 3.5rem)) var(--gx, clamp(1rem, 5vw, 4rem)) clamp(1.8rem, 5vh, 3rem); background: var(--face); }
-.page-head-in { max-width: 1180px; margin-inline: auto; }
-.eyebrow { font-family: var(--head); font-size: clamp(1.1rem, 2.4vw, 1.5rem); font-weight: 500; letter-spacing: 0.12em; color: var(--accent); margin-bottom: 0.4rem; }
-.page-head h1 { font-family: var(--head); font-size: clamp(1.5rem, 4.6vw, 2.4rem); font-weight: 500; line-height: 1.2; letter-spacing: 0.02em; }
 
-/* ── レイアウト：左に大きな3D、右に操作の面 ── */
-.wrap { padding: clamp(1rem, 3vh, 1.6rem) clamp(1rem, 5vw, 4rem) clamp(2.5rem, 6vh, 4rem); }
-.noscript { max-width: 1180px; margin: 0 auto 1rem; color: var(--accent); }
-.layout { max-width: 1180px; margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 12px; align-items: start; }
-.col-main, .col-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+/* ── ページ先頭 ── */
+.page-head { padding: calc(var(--nav-h) + 40px) var(--gx) 0; }
+.page-head-in { max-width: 1200px; margin-inline: auto; }
+.eyebrow { font-size: 1rem; letter-spacing: .2em; color: var(--wood); margin-bottom: 8px; }
+.page-head h1 { font-size: var(--fs-l); font-weight: 500; line-height: 1.6; letter-spacing: .04em; }
 
-/* 見出し：大きい明朝＋右に小さな単位 */
-.block-title { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; font-family: var(--head); font-size: clamp(1.4rem, 2.6vw, 1.75rem); font-weight: 500; line-height: 1.3; margin-bottom: 1.1rem; }
-.panel { background: var(--face); padding: clamp(1.1rem, 3vw, 1.6rem); }
+.wrap { max-width: calc(1200px + 2 * var(--gx)); margin-inline: auto; padding: 0 var(--gx); }
+.noscript { margin: 28px 0; color: var(--wood); }
 
-/* 3D */
-#stage { position: relative; aspect-ratio: 4/3; background: #e6e1d8; overflow: hidden; touch-action: none; cursor: grab; }
+/* ── 正面・側面・背面の画像：枠も影もなし、背景にそのまま置く ── */
+.views { margin-top: 40px; }
+.views-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.views-row figure { aspect-ratio: 4 / 5; overflow: hidden; }
+.views-row img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+.views-note { margin-top: 20px; font-size: var(--fs-s); opacity: .85; }
+.views-note .blank { display: inline-block; min-width: 2.2em; text-align: center; }
+
+/* ── レイアウト：左に大きな3D、右に操作 ── */
+.layout { margin-top: 90px; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: clamp(30px, 5vw, 70px); align-items: start; }
+.col-main, .col-side { display: flex; flex-direction: column; gap: 60px; min-width: 0; }
+
+.block-title { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; font-size: var(--fs-t); font-weight: 500; letter-spacing: .04em; line-height: 1.6; margin-bottom: 24px; }
+
+/* 3D：枠も灰色の背景もなし（背景色はページと同じ） */
+#stage { position: relative; aspect-ratio: 4/3; overflow: hidden; touch-action: none; cursor: grab; }
 #stage:active { cursor: grabbing; }
 #stage.no3d { aspect-ratio: auto; height: 9rem; cursor: default; }
 #view { width: 100%; height: 100%; display: block; }
-#stageFallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 2rem; text-align: center; color: var(--fg-mid); background: #e6e1d8; }
-.view-tools { display: flex; gap: 4px; margin-top: 4px; }
-.view-btn {
-  flex: 1 1 auto; background: var(--face); color: var(--fg); border: none; cursor: pointer;
-  padding: 0.85rem 0.6rem; font-size: 0.95rem; white-space: nowrap; transition: background 0.2s, color 0.2s;
-}
-.view-btn:hover { background: var(--face-2); }
-.view-btn.is-active { background: var(--fg); color: var(--bg); }
+#stageFallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 2rem; text-align: center; font-size: var(--fs-s); opacity: .85; }
+.view-tools { display: flex; gap: 28px; margin-top: 16px; }
+.view-btn { background: none; border: 0; color: var(--ink); font-size: var(--fs-m); letter-spacing: .06em; padding: 6px 0; cursor: pointer; white-space: nowrap; opacity: .75; transition: opacity .3s var(--ease); }
+.view-btn:hover { opacity: 1; }
+.view-btn.is-active { opacity: 1; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .5em; }
+.view-btn:focus-visible { outline: 1px solid var(--wood); outline-offset: 4px; }
 
-/* 図面：面だけで描く（線なし） */
-#sheet svg { display: block; margin-inline: auto; }
-.dr-body { fill: var(--wood); }
-.dr-front { fill: var(--wood-lt); }
-.dr-leg { fill: var(--accent); }
-.dr-tx { fill: var(--fg); font-family: var(--head); font-size: 30px; font-weight: 500; }
+/* 寸法スライダー：細い線。選んだ所までが茶色。つまみは小さな円 */
+.field + .field { margin-top: 28px; }
+.field-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+.field-head label, .field-head .lbl { font-size: var(--fs-m); letter-spacing: .04em; }
+.val { font-size: var(--fs-t); font-weight: 500; line-height: 1.6; font-variant-numeric: tabular-nums; }
+.val small { font-size: 1rem; font-weight: 400; opacity: .85; margin-left: .3em; }
+.h-note { margin-top: 4px; font-size: .9rem; opacity: .85; }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 32px; background: transparent; cursor: pointer; margin: 0; display: block; }
+input[type=range]::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(to right, var(--wood) var(--p, 50%), var(--line) var(--p, 50%)); }
+input[type=range]::-moz-range-track { height: 2px; background: var(--line); }
+input[type=range]::-moz-range-progress { height: 2px; background: var(--wood); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); border: 1px solid var(--wood); margin-top: -6px; }
+input[type=range]::-moz-range-thumb { box-sizing: border-box; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); border: 1px solid var(--wood); }
+input[type=range]:active::-webkit-slider-thumb { background: var(--wood); }
+input[type=range]:active::-moz-range-thumb { background: var(--wood); }
+input[type=range]:focus-visible { outline: 1px solid var(--wood); outline-offset: 4px; }
 
-/* 寸法スライダー：太い棒と角のつまみ。目盛り・最小最大の文字はなし */
-.field + .field { margin-top: 1.5rem; }
-.field-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.2rem; }
-.field-head label, .field-head .lbl { font-size: 1rem; color: var(--fg-mid); }
-.val { font-family: var(--head); font-size: 2.4rem; font-weight: 500; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.h-note { margin-top: 0.2rem; font-size: 0.95rem; color: var(--fg-mid); }
-.val small { font-family: var(--body); font-size: 0.95rem; font-weight: 400; color: var(--fg-dim); margin-left: 0.3rem; }
-input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 40px; background: transparent; cursor: pointer; margin: 0; display: block; }
-input[type=range]::-webkit-slider-runnable-track { height: 10px; background: linear-gradient(to right, var(--fg) var(--p, 50%), var(--face-2) var(--p, 50%)); }
-input[type=range]::-moz-range-track { height: 10px; background: var(--face-2); }
-input[type=range]::-moz-range-progress { height: 10px; background: var(--fg); }
-input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 36px; border-radius: 0; background: var(--accent); border: none; margin-top: -13px; }
-input[type=range]::-moz-range-thumb { width: 18px; height: 36px; border-radius: 0; background: var(--accent); border: none; }
-input[type=range]:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-
-/* 仕上げ：3つの面。選んだ面だけ墨色に反転 */
-.finish-list { display: flex; flex-direction: column; gap: 4px; }
-.grade { position: relative; display: block; padding: 1.1rem 1.3rem; background: var(--face); cursor: pointer; transition: background 0.2s, color 0.2s; }
-.grade:hover { background: var(--face-2); }
+/* 仕上げ：細い四角の線で囲み、選んだ1つだけ色を反転 */
+.finish-list { display: flex; flex-direction: column; gap: 12px; }
+.grade { position: relative; display: block; padding: 16px 20px; border: 1px solid var(--ink); border-radius: 0; cursor: pointer; transition: background .2s, color .2s; }
+.grade:hover { background: var(--face); }
 .grade input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.grade:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
-.g-spec { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 0.6rem; }
-.g-spec i { font-style: normal; font-size: 0.95rem; padding: 0.1rem 0.7rem; background: var(--face-2); }
-.grade:hover .g-spec i { background: var(--bg); }
-.grade.is-active .g-spec i { background: color-mix(in srgb, var(--bg) 18%, transparent); }
-.g-name { font-family: var(--head); font-size: 1.5rem; font-weight: 500; line-height: 1.4; }
-.grade.is-active { background: var(--fg); color: var(--bg); }
+.grade:has(input:focus-visible) { outline: 1px solid var(--wood); outline-offset: 4px; }
+.g-name { display: block; font-size: 1.3rem; font-weight: 500; letter-spacing: .04em; line-height: 1.6; }
+.grade.is-active, .grade.is-active:hover { background: var(--ink); color: var(--bg); }
+.g-spec { display: flex; flex-wrap: wrap; gap: 0 14px; margin-top: 2px; font-size: 1rem; opacity: .9; }
+.g-spec i { font-style: normal; }
 
-/* お届け先：面のセレクト */
+/* お届け先：下に細い線だけのセレクト */
 .sel { position: relative; }
-.sel::after { content: ""; position: absolute; right: 1.3rem; top: 50%; width: 16px; height: 10px; background: var(--fg); clip-path: polygon(0 0, 100% 0, 50% 100%); transform: translateY(-50%); pointer-events: none; }
-.sel select { -webkit-appearance: none; appearance: none; width: 100%; border: none; border-radius: 0; background: var(--face); color: var(--fg); font-family: var(--head); font-size: 1.35rem; font-weight: 500; padding: 1.1rem 3rem 1.1rem 1.3rem; cursor: pointer; }
-.sel select:hover { background: var(--face-2); }
-.sel select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.sel::after { content: ""; position: absolute; right: 4px; top: 50%; width: 7px; height: 7px; border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.sel select { -webkit-appearance: none; appearance: none; width: 100%; border: 0; border-bottom: 1px solid var(--ink); border-radius: 0; background: transparent; color: var(--ink); font-family: inherit; font-size: var(--fs-m); padding: 10px 28px 10px 0; cursor: pointer; }
+.sel select:focus-visible { outline: 1px solid var(--wood); outline-offset: 4px; }
 
 /* 内訳の表：行ごとに面。合計の行だけ濃く */
 .calc { width: 100%; border-collapse: separate; border-spacing: 0 3px; }
 .calc th, .calc td { padding: 0.75rem 1rem; background: var(--bg); font-size: 1rem; font-weight: 400; text-align: left; vertical-align: baseline; }
 .calc td { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .calc tr.sum th, .calc tr.sum td { background: var(--face-2); font-weight: 500; }
-.calc tr.total th, .calc tr.total td { background: var(--fg); color: var(--bg); font-family: var(--head); font-size: 1.2rem; font-weight: 500; }
+.calc tr.total th, .calc tr.total td { background: var(--fg); color: var(--bg); font-family: var(--sans); font-size: 1.2rem; font-weight: 500; }
 
 /* 最終確認：全幅の面 */
 .final { background: var(--face); padding: clamp(2rem, 6vh, 3.5rem) clamp(1rem, 5vw, 4rem) clamp(2.5rem, 7vh, 4rem); }
@@ -161,12 +153,12 @@ input[type=range]:focus-visible { outline: 3px solid var(--accent); outline-offs
 .final-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
 .final-panel { background: var(--bg); padding: clamp(1.2rem, 3vw, 1.8rem); }
 .spec > div { display: flex; gap: 1rem; padding: 0.3rem 0; }
-.spec dt { flex: none; width: 4.6rem; color: var(--fg-dim); }
+.spec dt { flex: none; width: 6.6rem; white-space: nowrap; color: var(--fg-mid); }
 .spec dd { min-width: 0; font-size: 1.05rem; }
 .f-label { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.8rem; margin-top: 1.4rem; color: var(--fg-mid); }
 .tag { font-size: 0.875rem; padding: 0.05rem 0.6rem; background: var(--face-2); color: var(--fg); }
-.f-price { font-family: var(--head); font-size: clamp(3.2rem, 11vw, 5rem); font-weight: 500; line-height: 1.15; font-variant-numeric: tabular-nums; }
-.f-price .about, .bar-price .about { font-family: var(--body); font-size: 1rem; font-weight: 400; color: var(--fg-dim); margin-right: 0.4rem; }
+.f-price { font-family: var(--sans); font-size: clamp(3.2rem, 11vw, 5rem); font-weight: 500; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.f-price .about, .bar-price .about { font-family: var(--sans); font-size: 1rem; font-weight: 400; color: var(--fg-dim); margin-right: 0.4rem; }
 .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 1.5rem; }
 .btn-primary { display: inline-block; padding: 1rem 1.8rem; border: none; cursor: pointer; font-size: 1.05rem; white-space: nowrap; text-align: center; transition: background 0.2s; }
 .btn-primary { background: var(--fg); color: var(--bg); flex: 1 1 auto; }
@@ -179,20 +171,16 @@ input[type=range]:focus-visible { outline: 3px solid var(--accent); outline-offs
 .bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; background: var(--bg-dark); color: #EDE8DC; padding-bottom: env(safe-area-inset-bottom, 0px); }
 .bar-in { width: min(1180px, calc(100% - 2 * clamp(1rem, 5vw, 4rem))); margin-inline: auto; }
 .bar-detail { max-height: min(55vh, 460px); overflow-y: auto; padding: 1rem 0 0.4rem; }
-.bar-detail-title { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--head); font-size: 1.3rem; font-weight: 500; margin-bottom: 0.6rem; }
+.bar-detail-title { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--sans); font-size: 1.3rem; font-weight: 500; margin-bottom: 0.6rem; }
 .bar .calc th, .bar .calc td { background: rgba(237,232,220,0.08); color: #EDE8DC; }
 .bar .calc tr.sum th, .bar .calc tr.sum td { background: rgba(237,232,220,0.16); }
 .bar .calc tr.total th, .bar .calc tr.total td { background: #EDE8DC; color: #1C1710; }
-.bar-strip { padding-top: 0.5rem; font-size: 0.875rem; line-height: 1.5; min-height: calc(0.5rem + 1.5em); }
-.bar-strip .bar-delta:empty::before { content: "\00a0"; }
-.bar-main { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; padding: 0.3rem 0 0.8rem; }
+.bar-main { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; padding: 0.9rem 0 0.8rem; }
 .bar-info { min-width: 0; flex: 1; }
 .bar-row { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.7rem; font-size: 0.875rem; line-height: 1.55; color: rgba(237,232,220,0.78); font-variant-numeric: tabular-nums; }
 .bar-tag { padding: 0 0.5rem; background: rgba(237,232,220,0.18); color: #EDE8DC; }
-.bar-price { font-family: var(--head); font-size: 2.3rem; font-weight: 500; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.bar-price { font-family: var(--sans); font-size: 2.3rem; font-weight: 500; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .bar-price .about { color: rgba(237,232,220,0.6); font-size: 0.9rem; }
-.bar-delta { color: rgba(237,232,220,0.9); }
-.bar-delta.big { color: #fff; font-weight: 700; }
 .bar-actions { display: flex; flex-direction: column; align-items: stretch; gap: 0.15rem; flex: none; }
 .bar-go { display: block; text-align: center; min-height: 48px; padding: 0.75rem 1.1rem; line-height: 1.5; background: #EDE8DC; color: #1C1710; font-size: 1rem; font-weight: 700; white-space: nowrap; }
 .bar-go:hover { background: #fff; }
@@ -201,29 +189,44 @@ input[type=range]:focus-visible { outline: 3px solid var(--accent); outline-offs
   .bar-actions { flex-direction: row-reverse; align-items: center; gap: 1.6rem; }
   .bar-go { padding-inline: 2.4rem; }
 }
+.need { font-size: 1rem; line-height: 1.7; color: var(--fg-mid); }
+.need:empty { display: none; }
+.cta-note { font-size: var(--fs-s); line-height: 1.6; color: var(--fg-mid); margin-top: 8px; text-align: center; }
+.bar .cta-note { color: rgba(237,232,220,0.85); }
+.bar-cancel { text-align: right; margin-top: -6px; padding-bottom: 12px; }
+.bar .need { color: rgba(237,232,220,0.85); }
+.f-price .about, .bar-price .about { font-family: var(--sans); }
+.js-go[aria-disabled="true"] { opacity: .35; cursor: not-allowed; }
+.js-go[aria-disabled="true"]:hover { background: var(--fg); color: var(--bg); }
+.bar .js-go[aria-disabled="true"]:hover { background: #EDE8DC; color: #1C1710; }
 
-/* ── スマホ：3D → 寸法 → 仕上げ → 図面 → 最終確認 ── */
+/* ── スマホ：画像（横スクロール）→ 3D → 寸法 → 仕上げ → お届け先 → 図面 → 最終確認 ── */
 @media (max-width: 900px) {
-  .layout { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+  .layout { display: flex; flex-direction: column; gap: 40px; align-items: stretch; margin-top: 60px; }
   .col-main, .col-side { display: contents; }
   .layout > *, .col-main > *, .col-side > * { min-width: 0; }
-  #fig1 { order: 1; } .b-size { order: 2; } .b-finish { order: 3; } .b-ship { order: 4; } #fig2 { order: 5; }
+  #fig1 { order: 1; } .b-size { order: 2; } .b-finish { order: 3; } .b-ship { order: 4; }
   .final-grid { grid-template-columns: 1fr; }
-  .view-tools { overflow-x: auto; scrollbar-width: none; }
-  .view-btn { flex: none; padding-inline: 1rem; }
-  .b-finish { padding-block: 0.6rem 0; }
+  .view-tools { overflow-x: auto; scrollbar-width: none; gap: 24px; }
+  .final { margin-top: 60px; }
+}
+@media (max-width: 700px) {
+  .views-row { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc(var(--gx) * -1); padding-inline: var(--gx); scroll-padding-inline: var(--gx); }
+  .views-row::-webkit-scrollbar { display: none; }
+  .views-row figure { flex: 0 0 72vw; scroll-snap-align: start; }
 }
 
 /* ── フッター（本サイトと同じ。下の固定バーの高さぶん余白を足す） ── */
 .site-footer{background:var(--wood-dark);color:#f0e6d6;padding:100px 0 calc(40px + var(--bar-h, 0px));text-align:center}
 .site-footer .logo{font-family:var(--en);font-size:2.4rem;letter-spacing:.18em;margin-bottom:24px}
-.sf-tag{font-family:var(--head);font-size:1.3rem;letter-spacing:.15em;margin-bottom:40px}
+.sf-tag{font-family:var(--sans);font-size:1.3rem;letter-spacing:.15em;margin-bottom:40px}
 .sf-links{display:flex;justify-content:center;gap:36px;flex-wrap:wrap;font-size:.85rem;letter-spacing:.12em}
 .sf-links a{position:relative}
 .sf-links a::after{content:"";position:absolute;left:0;bottom:-4px;width:100%;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .5s var(--ease)}
 .sf-links a:hover::after{transform:scaleX(1);transform-origin:left}
 .sf-copy{margin-top:70px;font-size:.72rem;opacity:.6;letter-spacing:.1em}
 #header nav a.nav-cta{padding:9px 22px;border-radius:100px;background:#9a6b43;color:#fff!important;letter-spacing:.1em}#header nav a.nav-cta::after{display:none}
+
 </style>
 
 <script type="importmap">
@@ -257,6 +260,16 @@ input[type=range]:focus-visible { outline: 3px solid var(--accent); outline-offs
 <main class="wrap">
   <noscript><p class="noscript">JavaScriptを有効にしてください。</p></noscript>
 
+  <!-- 正面・側面・背面（画像ファイル名はここで差し替えできます） -->
+  <section class="views" aria-label="正面・側面・背面の画像">
+    <div class="views-row">
+      <figure><img src="images/p10.jpg" alt="チェストの正面" decoding="async"></figure>
+      <figure><img src="images/p13.jpg" alt="チェストの側面" decoding="async"></figure>
+      <figure><img src="images/p12.jpg" alt="チェストの背面" decoding="async"></figure>
+    </div>
+    <p class="views-note">※画像は 幅<span class="blank" id="imgW">(　)</span>cm × 奥行き<span class="blank" id="imgD">(　)</span>cm × 高さ<span class="blank" id="imgH">(　)</span>cm の場合の想定です。</p>
+  </section>
+
   <div class="layout">
 
     <div class="col-main">
@@ -273,16 +286,11 @@ input[type=range]:focus-visible { outline: 3px solid var(--accent); outline-offs
           <button class="view-btn is-active" id="rotBtn" type="button">自動回転</button>
         </div>
       </figure>
-
-      <figure id="fig2" class="panel">
-        <h2 class="block-title">図面</h2>
-        <div id="sheet" aria-live="polite"></div>
-      </figure>
     </div>
 
     <div class="col-side">
 
-      <section class="b-size panel" aria-label="寸法">
+      <section class="b-size" aria-label="寸法">
         <h2 class="block-title">寸法</h2>
         <div class="field">
           <div class="field-head"><label for="W">幅</label><output class="val" id="vW"></output></div>
@@ -309,7 +317,7 @@ input[type=range]:focus-visible { outline: 3px solid var(--accent); outline-offs
 
       <section class="b-ship" aria-label="お届け先">
         <h2 class="block-title"><label for="dest">お届け先</label></h2>
-        <div class="sel"><select id="dest"><option value="">選んでください</option></select></div>
+        <div class="sel"><select id="dest" autocomplete="off"><option value="">選んでください</option></select></div>
       </section>
 
     </div>
@@ -329,9 +337,11 @@ input[type=range]:focus-visible { outline: 3px solid var(--accent); outline-offs
         </dl>
         <p class="f-label">合計（税込）<span class="tag" id="fTag">＋送料別</span></p>
         <div class="f-price" id="fPrice">—</div>
+        <p class="need" id="fNeed"></p>
         <div class="actions">
-          <a class="btn-primary js-go" href="contact.html">この仕様で進む</a>
+          <a class="btn-primary js-go" href="contact.html">購入する</a>
         </div>
+        <p class="cta-note">※購入後7日以内であればキャンセル可能</p>
         <p class="status" id="status" role="status"></p>
         <textarea id="fallbackBox" readonly hidden aria-label="問い合わせ用の内容"></textarea>
       </div>
@@ -349,18 +359,19 @@ input[type=range]:focus-visible { outline: 3px solid var(--accent); outline-offs
       <table class="calc"><tbody id="barCalc"></tbody></table>
     </div>
   </div>
-  <div class="bar-in bar-strip"><span class="bar-delta" id="barDelta"></span></div>
   <div class="bar-in bar-main">
     <div class="bar-info">
       <div class="bar-row"><span>合計（税込）</span><span class="bar-tag" id="barTag">＋送料別</span></div>
       <div class="bar-price" id="barPrice">—</div>
+      <div class="need" id="barNeed" role="status"></div>
       <div class="bar-row"><span id="barSize">—</span></div>
     </div>
     <div class="bar-actions">
-      <a class="bar-go js-go" href="contact.html">この仕様で進む</a>
+      <a class="bar-go js-go" href="contact.html">購入する</a>
       <button class="bar-toggle" id="barToggle" type="button" aria-expanded="false" aria-controls="barDetail">内訳を見る</button>
     </div>
   </div>
+  <p class="bar-in cta-note bar-cancel">※購入後7日以内であればキャンセル可能</p>
 </div>
 
 <footer class="site-footer">
@@ -424,7 +435,6 @@ const TIER_H = 17;   // 1段あたりの高さ(cm)　※高さ＝脚15＋板4＋
 // 角の丸み(cm)：実物写真のように「少しだけ」。大きくするとやわらかく、0で角張ります
 const R_TOP = 1.0, R_BOARD = 1.0, R_FRONT = 1.0;
 const R_CASE = 3.0;   // 本体の四隅の丸み(cm)。大きいほど「角のない」見た目になります
-const BIG_CHANGE = 20000;   // この金額以上の増減は、バーの変更理由を濃く表示する（円・仮）
 /* ============================================================ */
 
 /* ---------- 送料（ヤマト「らくらく家財宅急便／家財おまかせ便」運賃表・税込・2023年8月〜版／茨城発） ----------
@@ -451,7 +461,6 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const GRADE_KEYS = ["daily-standard", "solid-craft", "heritage-luxury"];
 const fromUrl = GRADE_KEYS.indexOf(new URLSearchParams(location.search).get("grade"));
 let gradeIndex = fromUrl >= 0 ? fromUrl : 1, isOpen = false, toggleTime = 0, currentText = "";
-let prevState = null, session = null;   // 直前の状態／同じ操作のまとまり（金額の増減表示用）
 
 /* ---------- 計算（画面の全部分がここを使う） ---------- */
 function estimate(W, D, N, gi){
@@ -485,7 +494,7 @@ function init3d(){
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-  const BG = 0xe6e1d8;
+  const BG = 0xf6f1e9;   // ページの背景色と同じ（枠・灰色の背景なし）
   scene = new THREE.Scene();
   scene.background = new THREE.Color(BG);
 
@@ -679,37 +688,6 @@ if (!has3d){
   stage.classList.add("no3d");
 }
 
-/* ---------- 図面（正面図・側面図）：実寸から描く ---------- */
-function drawSheet(W, D, N){
-  const s = 2.2, H = LEG_H + 2 * T + N * TIER_H, caseH = H - LEG_H;
-  const x0 = 56, y0 = 8, gap = 48, legW = 9, g = 3;          // g＝引き出しどうしのすき間（本体の色が見える）
-  const fw = W * s, sw = D * s, bodyH = caseH * s, fullH = H * s;
-  const xs = x0 + fw + gap;
-  const vbW = xs + sw + 8, vbH = y0 + fullH + 52;
-  let p = `<rect class="dr-body" x="${x0}" y="${y0}" width="${fw}" height="${bodyH}"/>`;      // 正面図：本体
-  const ix0 = x0 + T * s + g, ix1 = x0 + fw - T * s - g, th = TIER_H * s;
-  for (let i = 0; i < N; i++){
-    const y = y0 + T * s + i * th + g / 2, h = th - g;
-    if (i === 0){
-      const w = (ix1 - ix0 - g) / 2;
-      p += `<rect class="dr-front" x="${ix0}" y="${y}" width="${w}" height="${h}"/><rect class="dr-front" x="${ix0 + w + g}" y="${y}" width="${w}" height="${h}"/>`;
-    } else p += `<rect class="dr-front" x="${ix0}" y="${y}" width="${ix1 - ix0}" height="${h}"/>`;
-  }
-  for (const cx of [x0 + 6 * s, x0 + fw - 6 * s])
-    p += `<rect class="dr-leg" x="${cx - legW / 2}" y="${y0 + bodyH}" width="${legW}" height="${LEG_H * s}"/>`;
-  p += `<rect class="dr-body" x="${xs}" y="${y0}" width="${sw}" height="${bodyH}"/>`;          // 側面図
-  for (const cx of [xs + 6 * s, xs + sw - 6 * s])
-    p += `<rect class="dr-leg" x="${cx - legW / 2}" y="${y0 + bodyH}" width="${legW}" height="${LEG_H * s}"/>`;
-  // 寸法は数字だけ（線は引かない）
-  const by = y0 + fullH + 36;
-  p += `<text class="dr-tx" transform="translate(${x0 - 20} ${y0 + fullH / 2}) rotate(-90)" text-anchor="middle">H ${H}</text>`;
-  p += `<text x="${x0 + fw / 2}" y="${by}" text-anchor="middle"><tspan class="dr-tx">W ${W}</tspan></text>`;
-  p += `<text x="${xs + sw / 2}" y="${by}" text-anchor="middle"><tspan class="dr-tx">D ${D}</tspan></text>`;
-  $("sheet").innerHTML =
-    `<svg viewBox="0 0 ${vbW} ${vbH}" style="width:100%;max-width:${Math.round(vbW * 1.5)}px;height:auto" role="img" ` +
-    `aria-label="正面図・側面図。幅${W}、奥行き${D}、高さ${H}（単位cm）">${p}</svg>`;
-}
-
 /* ---------- 画面の更新 ---------- */
 // スライダーの「ここまで」を塗る（現在位置の割合）
 function paintSliders(){
@@ -742,20 +720,15 @@ function calcRows(e, g, sh){
     `<tr class="sum"><th>本体価格</th><td>${yen(e.total)}</td></tr>` +
     `<tr><th>送料</th><td>${shipTxt}</td></tr>` +
     `<tr><th>設置費</th><td>別途</td></tr>` +
-    `<tr class="total"><th>合計（税込）</th><td>${yen(e.total + (sh.fee || 0))}</td></tr>`;
+    `<tr class="total"><th>合計（税込）</th><td>${sh.dest === null ? "—" : yen(e.total + (sh.fee || 0))}</td></tr>`;
 }
-// 金額が変わった理由：操作した項目の「前→後」。送料のサイズ区分が変わったときは、それも書く
-function changeReason(key, from, cur){
-  let t = "";
-  if (key === "W") t = `幅 ${from.W}→${cur.W}`;
-  if (key === "D") t = `奥行き ${from.D}→${cur.D}`;
-  if (key === "N") t = `段数 ${from.N}→${cur.N}`;
-  if (key === "G") t = `仕上げ ×${SETTINGS.grades[from.gi].rate}→×${SETTINGS.grades[cur.gi].rate}`;
-  if (key === "S") return cur.dest === null ? "お届け先 未選択" : `お届け先 ${SHIP.dests[cur.dest]}`;
-  return t;
+let missing = [], nudged = false;
+function renderNeed(){
+  const t = !missing.length ? "" : nudged ? `${missing.join("・")}を選ぶと、先へ進めます。` : `未選択：${missing.join("、")}`;
+  $("barNeed").textContent = t; $("fNeed").textContent = t;
 }
 
-function update(key){
+function update(){
   const W = +$("W").value, D = +$("D").value, N = +$("N").value;
   const e = estimate(W, D, N, gradeIndex), H = e.H;
   const g = SETTINGS.grades[gradeIndex];
@@ -773,7 +746,7 @@ function update(key){
   });
 
   // ---- 金額の表示：固定バー・最終確認・内訳（すべて同じ計算結果から、その場で更新） ----
-  const priceHTML = `<span class="about">約</span>${yen(grand)}`;
+  const priceHTML = dest === null ? "—" : `<span class="about">約</span>${yen(grand)}`;   // お届け先を選ぶまでは金額を出さない
   const rows = calcRows(e, g, sh);
   const tag = dest !== null ? "送料込み" : "＋送料別";
   $("barTag").textContent = tag; $("fTag").textContent = tag;
@@ -787,21 +760,15 @@ function update(key){
   $("fFinish").textContent = g.name;
   $("fDest").textContent = dest !== null ? SHIP.dests[dest] : "未選択";
 
-  // ---- 増減額と理由（同じ項目を続けて動かしている間は、動かし始めからの合計を出す） ----
-  const cur = { W, D, N, gi: gradeIndex, dest, rank, total: grand };
-  if (key && prevState){
-    const now = performance.now();
-    if (!session || session.key !== key || now - session.t > 1500) session = { key, from: prevState };
-    session.t = now;
-    const diff = cur.total - session.from.total;
-    const el = $("barDelta");
-    el.textContent = `${diff > 0 ? "＋" : diff < 0 ? "−" : "±"}${yen(Math.abs(diff))}（${changeReason(key, session.from, cur)}）`;
-    el.classList.add("on");
-    el.classList.toggle("big", Math.abs(diff) >= BIG_CHANGE);
-  }
-  prevState = cur;
+  // ---- 必須項目（仕上げ・お届け先）：足りないものを表示し、揃うまで「購入する」を薄くする ----
+  missing = [];
+  if (gradeIndex < 0 || gradeIndex >= SETTINGS.grades.length) missing.push("仕上げ");
+  if (dest === null) missing.push("お届け先");
+  nudged = false;
+  renderNeed();
+  document.querySelectorAll(".js-go").forEach(a => a.setAttribute("aria-disabled", String(missing.length > 0)));
 
-  drawSheet(W, D, N);
+
   if (has3d) build3d(W, D, H, N, gradeIndex);
 
   currentText =
@@ -853,9 +820,18 @@ function showFallback(t){
   const ta = $("fallbackBox");
   ta.hidden = false; ta.value = t; ta.focus({ preventScroll: true }); ta.select();
 }
-// 「この仕様で進む」（固定バー・最終確認の両方）：内容をコピーしてフォームへ。失敗したら最終確認の手動コピー枠へ案内
+// 「購入する」（固定バー・最終確認の両方）：内容をコピーしてフォームへ。失敗したら最終確認の手動コピー枠へ案内
 let goNext = false;
 document.querySelectorAll(".js-go").forEach(a => a.addEventListener("click", async ev => {
+  if (missing.length){                      // 足りない項目があるときは進まず、やさしく知らせる
+    ev.preventDefault();
+    nudged = true; renderNeed();
+    if (missing.includes("お届け先")){
+      $("dest").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+      $("dest").focus({ preventScroll: true });
+    }
+    return;
+  }
   if (goNext) return;                       // 手動コピーの案内後は、そのままフォームへ移動
   ev.preventDefault();
   const btn = ev.currentTarget;
@@ -866,11 +842,11 @@ document.querySelectorAll(".js-go").forEach(a => a.addEventListener("click", asy
   } else {
     showFallback(currentText);
     $("final").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-    setStatus("コピーできませんでした。下の枠の内容をコピーして、もう一度「この仕様で進む」を押してください。");
+    setStatus("コピーできませんでした。下の枠の内容をコピーして、もう一度「購入する」を押してください。");
     goNext = true;
   }
 }));
-addEventListener("pageshow", () => document.querySelectorAll(".js-go").forEach(b => { b.textContent = "この仕様で進む"; }));
+addEventListener("pageshow", () => document.querySelectorAll(".js-go").forEach(b => { b.textContent = "購入する"; }));
 
 /* ---------- 固定バー：内訳の開閉と、ページ下の余白（バーの高さぶん） ---------- */
 function toggleDetail(open){
@@ -898,6 +874,7 @@ function loop(){
   renderer.render(scene, camera);
 }
 
+$("dest").value = "";   // お届け先は、戻る操作などでも最初は必ず未選択
 update();
 if (has3d) loop();
 </script>
