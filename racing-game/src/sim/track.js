@@ -130,7 +130,7 @@ export function indexAhead(track, i, d) {
 // スタート位置(グリッド): row=0 が先頭。lane は左右。
 export function gridSlot(track, row, lane) {
   // スタートライン(番号0)の手前に並べる
-  const back = 8 + row * 9;
+  const back = 8 + row * 10 + lane * 4; // 千鳥(2列目は少し後ろ)
   const idx = (track.N - Math.round(back / track.ds)) % track.N;
   const off = (lane === 0 ? -1 : 1) * 4.2;
   return {

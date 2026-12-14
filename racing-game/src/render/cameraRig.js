@@ -24,6 +24,17 @@ export class CameraRig {
 
   startIntro(seconds = 3.2) { this.intro = seconds; this.introTotal = seconds; }
 
+  // タイトル画面用:車のまわりをゆっくり回る
+  orbit(v, angle) {
+    const a = v.h + 0.6 + angle;
+    this.pos.set(v.x + Math.sin(a) * 9.5, 2.6 + Math.sin(angle * 0.7) * 0.5, v.z + Math.cos(a) * 9.5);
+    this.camera.position.copy(this.pos);
+    this.camera.lookAt(v.x, 1.0, v.z);
+    this.camera.fov = 52;
+    this.camera.updateProjectionMatrix();
+    this._first = true;
+  }
+
   bump(amount) { this.shake = Math.min(1, this.shake + amount); }
 
   update(v, dt, maxSpeed = 72) {
