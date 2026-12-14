@@ -1,7 +1,10 @@
 import * as THREE from 'three';
 import { createVehicle, stepVehicle } from './sim/vehicle.js';
+import { buildTrack, gridSlot } from './sim/track.js';
+import { createTrackState, updateTrackState, collideWalls } from './sim/world.js';
 import { createCarModel } from './render/carModel.js';
 import { CameraRig } from './render/cameraRig.js';
+import { createWorld } from './render/world.js';
 import { initInput, readDriveInput, endFrameInput } from './input.js';
 
 const app = document.getElementById('app');
@@ -9,27 +12,19 @@ const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'hi
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
 app.appendChild(renderer.domElement);
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xf0b890);
-scene.fog = new THREE.Fog(0xf0b890, 150, 1500);
-const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.5, 6000);
+const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 1, 5000);
+const track = buildTrack();
+const world = createWorld(renderer, track);
+const scene = world.scene;
 
-const sun = new THREE.DirectionalLight(0xffc890, 3);
-sun.position.set(-80, 60, 40);
-scene.add(sun, new THREE.HemisphereLight(0xaac4ff, 0x806040, 1.1));
-
-const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(4000, 4000),
-  new THREE.MeshStandardMaterial({ color: 0x4f7a3a, roughness: 1 })
-);
-ground.rotation.x = -Math.PI / 2;
-scene.add(ground, new THREE.GridHelper(400, 80, 0x335522, 0x3a6a2c));
-
-const player = createVehicle(0, 0, 0);
+const slot = gridSlot(track, 0, 0);
+const player = createVehicle(slot.x, slot.z, slot.h);
+const playerSt = createTrackState();
 const model = createCarModel(0xd01822);
 scene.add(model.group);
 const rig = new CameraRig(camera);
@@ -43,17 +38,24 @@ window.addEventListener('resize', () => {
 });
 
 const STEP = 1 / 120;
-let acc = 0, last = performance.now();
+let acc = 0, last = performance.now(), time = 0;
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
-  last = now;
+  last = now; time += dt;
   acc += dt;
-  while (acc >= STEP) { stepVehicle(player, readDriveInput(), STEP); acc -= STEP; }
+  while (acc >= STEP) {
+    updateTrackState(track, player, playerSt);
+    stepVehicle(player, readDriveInput(), STEP);
+    const hit = collideWalls(track, player, playerSt);
+    if (hit > 4) rig.bump(Math.min(1, hit / 25));
+    acc -= STEP;
+  }
   model.update(player);
   rig.update(player, dt);
+  world.update(camera, time, player);
   renderer.render(scene, camera);
   endFrameInput();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__game = { player, camera, scene, renderer };
+window.__game = { player, camera, scene, renderer, track };

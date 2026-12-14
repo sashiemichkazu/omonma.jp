@@ -100,7 +100,7 @@ export function stepVehicle(v, input, dt) {
   // 横滑りでスピードが削られる
   a -= sgn * Math.abs(vl) * 0.28;
   // コース外(芝生)
-  if (v.onGrass) a -= vf * 0.55 + sgn * Math.min(3.2, av * 4);
+  if (v.onGrass) a -= vf * 0.42 + sgn * Math.min(3.2, av * 4);
 
   // --- 横方向のグリップ ---
   let gripMax = CAR.GRIP_MAX;
