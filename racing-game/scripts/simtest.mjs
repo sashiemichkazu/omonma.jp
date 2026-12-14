@@ -2,6 +2,7 @@
 import { buildTrack, gridSlot, WALL_OFFSET } from '../src/sim/track.js';
 import { createVehicle, stepVehicle } from '../src/sim/vehicle.js';
 import { Race, TOTAL_LAPS } from '../src/sim/race.js';
+import { Driver, buildSpeedProfile } from '../src/sim/ai.js';
 import { createTrackState, updateTrackState, collideWalls, GRASS_EDGE } from '../src/sim/world.js';
 
 const track = buildTrack();
@@ -92,6 +93,42 @@ console.log(`コース長 ${track.length.toFixed(0)} m / 点数 ${track.N}`);
     race.step(dt, { throttle: 0, brake: 0, steer: 0 });
   }
   check('逆走ではラップが進まない', c2.lapsDone === 0 && c2.wrongWay);
+}
+
+// 4. CPU車3台+自動運転の自分で3周のレースをして、挙動を確かめる
+{
+  const profile = buildSpeedProfile(track);
+  const mk = (skill, lane, phase) => new Driver(track, profile, { skill, lane, phase });
+  const me = mk(0.97, 0, 0);
+  const race = new Race(track, [
+    { id: 'p', name: 'YOU', isPlayer: true, driver: null },
+    { id: 'a', name: 'RIVAL-A', driver: mk(0.97, -3, 1) },
+    { id: 'b', name: 'RIVAL-B', driver: mk(0.94, 3, 2) },
+    { id: 'c', name: 'RIVAL-C', driver: mk(0.91, 0, 3) },
+  ]);
+  const stats = new Map(race.cars.map((c) => [c.id, { wall: 0, grass: 0, maxLat: 0 }]));
+  race.on('impact', (c, imp, kind) => { if (kind === 'wall') stats.get(c.id).wall++; });
+  race.start();
+  const dt = 1 / 120;
+  let k = 0;
+  for (; k < 120 * 400 && race.finishCount < 4; k++) {
+    race.step(dt, me.drive(race.player, race));
+    for (const c of race.cars) {
+      const s = stats.get(c.id);
+      if (c.v.onGrass) s.grass++;
+      s.maxLat = Math.max(s.maxLat, Math.abs(c.st.lat));
+    }
+  }
+  console.log(`  レース時間 ${race.time.toFixed(1)} s`);
+  for (const c of [...race.cars].sort((a, b) => a.rank - b.rank)) {
+    const s = stats.get(c.id);
+    console.log(`   ${c.rank}位 ${c.name.padEnd(8)} 合計 ${c.finishTime.toFixed(1)}s  ラップ [${c.lapTimes.map((t) => t.toFixed(1)).join(', ')}]  壁${s.wall}回 芝${(s.grass * dt).toFixed(1)}s 最大ずれ${s.maxLat.toFixed(1)}m`);
+  }
+  check('全車3周ゴールできる', race.cars.every((c) => c.finished));
+  check('CPUは壁にあまり当たらない', race.cars.filter(c => !c.isPlayer).every((c) => stats.get(c.id).wall <= 6), '');
+  check('CPUは芝生にほぼ出ない', race.cars.every((c) => stats.get(c.id).grass * dt < 4));
+  const t = race.cars.map((c) => c.finishTime);
+  check('順位に差がつく', Math.max(...t) - Math.min(...t) > 1);
 }
 
 console.log(failed ? `\n${failed} 件失敗` : '\n全部OK');

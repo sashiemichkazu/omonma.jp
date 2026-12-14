@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { createVehicle, stepVehicle } from './sim/vehicle.js';
-import { buildTrack, gridSlot } from './sim/track.js';
-import { createTrackState, updateTrackState, collideWalls } from './sim/world.js';
+import { buildTrack } from './sim/track.js';
+import { Race } from './sim/race.js';
+import { Driver, buildSpeedProfile } from './sim/ai.js';
 import { createCarModel } from './render/carModel.js';
 import { CameraRig } from './render/cameraRig.js';
 import { createWorld } from './render/world.js';
@@ -22,14 +22,29 @@ const track = buildTrack();
 const world = createWorld(renderer, track);
 const scene = world.scene;
 
-const slot = gridSlot(track, 0, 0);
-const player = createVehicle(slot.x, slot.z, slot.h);
-const playerSt = createTrackState();
-const model = createCarModel(0xd01822);
-scene.add(model.group);
+// ---- 参加車 ----
+const profile = buildSpeedProfile(track);
+const ENTRIES = [
+  { id: 'you', name: 'YOU', color: 0xd01822, accent: 0xffffff, isPlayer: true, driver: null },
+  { id: 'a', name: 'BLUE', color: 0x1f5fd6, accent: 0xffffff, driver: new Driver(track, profile, { skill: 0.95, lane: -3.5, phase: 1.0 }) },
+  { id: 'b', name: 'YELLOW', color: 0xf0b400, accent: 0x111111, driver: new Driver(track, profile, { skill: 0.91, lane: 3.5, phase: 2.1 }) },
+  { id: 'c', name: 'GREEN', color: 0x18a35a, accent: 0xffffff, driver: new Driver(track, profile, { skill: 0.87, lane: 0, phase: 4.0 }) },
+];
+const race = new Race(track, ENTRIES);
+const models = new Map();
+for (const c of race.cars) {
+  const m = createCarModel(c.color, c.accent);
+  scene.add(m.group);
+  models.set(c.id, m);
+}
+const player = race.player;
 const rig = new CameraRig(camera);
-rig.snap(player);
+rig.snap(player.v);
 initInput();
+race.on('impact', (c, strength) => { if (c.isPlayer) rig.bump(Math.min(1, strength / 25)); });
+
+// いまは自動でスタート(カウントダウンは段階⑥で追加)
+race.start();
 
 window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
@@ -43,19 +58,13 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now; time += dt;
   acc += dt;
-  while (acc >= STEP) {
-    updateTrackState(track, player, playerSt);
-    stepVehicle(player, readDriveInput(), STEP);
-    const hit = collideWalls(track, player, playerSt);
-    if (hit > 4) rig.bump(Math.min(1, hit / 25));
-    acc -= STEP;
-  }
-  model.update(player);
-  rig.update(player, dt);
-  world.update(camera, time, player);
+  while (acc >= STEP) { race.step(STEP, readDriveInput()); acc -= STEP; }
+  for (const c of race.cars) models.get(c.id).update(c.v);
+  rig.update(player.v, dt);
+  world.update(camera, time, player.v);
   renderer.render(scene, camera);
   endFrameInput();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__game = { player, camera, scene, renderer, track };
+window.__game = { race, camera, scene, renderer, track, rig };
