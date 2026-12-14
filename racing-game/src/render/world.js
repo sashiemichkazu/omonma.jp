@@ -2,7 +2,10 @@
 import * as THREE from 'three';
 import { createSky, createEnvironment, SUN_DIR, HORIZON_COLOR } from './sky.js';
 import { createTrackMeshes } from './trackMesh.js';
-import { createGround, createTrees, createLampPosts, makeDistanceFn } from './scenery.js';
+import {
+  createGround, createTrees, createLampPosts, makeDistanceFn,
+  createSkyline, createMountains, createGrandstand, createBillboards,
+} from './scenery.js';
 
 export function createWorld(renderer, track) {
   const scene = new THREE.Scene();
@@ -35,6 +38,10 @@ export function createWorld(renderer, track) {
   const distFn = makeDistanceFn(track);
   scene.add(createTrees(track, distFn));
   scene.add(createLampPosts(track));
+  scene.add(createSkyline(track));
+  scene.add(createMountains(track));
+  scene.add(createGrandstand(track));
+  scene.add(createBillboards(track));
 
   const SUN_DIST = 180;
   return {

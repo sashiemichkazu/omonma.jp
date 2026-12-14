@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 
 export const SUN_DIR = new THREE.Vector3(-0.62, 0.30, 0.55).normalize();
-export const HORIZON_COLOR = new THREE.Color(1.0, 0.72, 0.50); // フォグもこの色に合わせる
+export const HORIZON_COLOR = new THREE.Color(1.0, 0.62, 0.38); // フォグもこの色に合わせる
 
 const vert = /* glsl */`
   varying vec3 vDir;
@@ -43,8 +43,8 @@ const frag = /* glsl */`
     vec3 d = normalize(vDir);
     float h = d.y;
 
-    vec3 zenith = vec3(0.16, 0.34, 0.70);
-    vec3 mid    = vec3(0.52, 0.66, 0.92);
+    vec3 zenith = vec3(0.07, 0.24, 0.66);
+    vec3 mid    = vec3(0.36, 0.56, 0.95);
     vec3 col = mix(uHorizon, mid, smoothstep(0.0, 0.32, h));
     col = mix(col, zenith, smoothstep(0.22, 0.85, h));
 

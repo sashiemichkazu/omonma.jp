@@ -107,7 +107,7 @@ export function createTrees(track, distFn) {
   }
   const pad = 420;
   let tries = 0;
-  while (spots.length < 2600 && tries < 40000) {
+  while (spots.length < 1900 && tries < 40000) {
     tries++;
     const x = bounds.x0 - pad + r() * (bounds.x1 - bounds.x0 + pad * 2);
     const z = bounds.z0 - pad + r() * (bounds.z1 - bounds.z0 + pad * 2);
@@ -150,28 +150,30 @@ export function createTrees(track, distFn) {
     for (const m of [trunks, ...leaves]) {
       m.castShadow = list.some((s) => s.d < nearLimit);
       m.name = name;
-      m.frustumCulled = false;
       group.add(m);
     }
   };
 
-  makeSet(
-    pine,
-    new THREE.CylinderGeometry(0.25, 0.4, 3, 6),
-    [
-      { geo: new THREE.ConeGeometry(2.6, 5.5, 8), y: 4.2, sx: 1, sy: 1 },
-      { geo: new THREE.ConeGeometry(1.9, 4.5, 8), y: 7.2, sx: 1, sy: 1 },
-    ],
-    3, 0, 'pine'
-  );
-  makeSet(
-    round,
-    new THREE.CylinderGeometry(0.28, 0.42, 3.4, 6),
-    [
-      { geo: new THREE.IcosahedronGeometry(2.6, 1), y: 5.0, sx: 1, sy: 0.9 },
-    ],
-    3.4, 0, 'round'
-  );
+  // エリア(450m四方)ごとに分けて作る → 画面の外にあるエリアは描かない(軽くなる)
+  const CELL = 450;
+  const byCell = (list) => {
+    const m = new Map();
+    for (const s of list) {
+      const key = Math.floor(s.x / CELL) + ',' + Math.floor(s.z / CELL);
+      if (!m.has(key)) m.set(key, []);
+      m.get(key).push(s);
+    }
+    return [...m.values()];
+  };
+  const pineGeo = new THREE.CylinderGeometry(0.25, 0.4, 3, 6);
+  const pineLeaves = [
+    { geo: new THREE.ConeGeometry(2.6, 5.5, 7), y: 4.2, sx: 1, sy: 1 },
+    { geo: new THREE.ConeGeometry(1.9, 4.5, 7), y: 7.2, sx: 1, sy: 1 },
+  ];
+  const roundGeo = new THREE.CylinderGeometry(0.28, 0.42, 3.4, 6);
+  const roundLeaves = [{ geo: new THREE.IcosahedronGeometry(2.6, 1), y: 5.0, sx: 1, sy: 0.9 }];
+  for (const list of byCell(pine)) makeSet(list, pineGeo, pineLeaves, 3, 0, 'pine');
+  for (const list of byCell(round)) makeSet(list, roundGeo, roundLeaves, 3.4, 0, 'round');
   return group;
 }
 
@@ -212,5 +214,211 @@ export function createLampPosts(track) {
   });
   for (const mesh of [poles, arms, heads]) { mesh.frustumCulled = false; group.add(mesh); }
   poles.castShadow = true;
+  return group;
+}
+
+// ---------- 遠景:街のビル群 ----------
+function makeFacadeTextures() {
+  // 窓の絵を2枚(通常の色 / 光る窓だけ)同じ配置で描く
+  const W = 128, H = 256;
+  const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+  const cMap = mk(), cEm = mk();
+  const gm = cMap.getContext('2d'), ge = cEm.getContext('2d');
+  gm.fillStyle = '#39425a'; gm.fillRect(0, 0, W, H);
+  ge.fillStyle = '#000'; ge.fillRect(0, 0, W, H);
+  const r = rng(77);
+  for (let y = 6; y < H - 6; y += 12) {
+    for (let x = 6; x < W - 6; x += 12) {
+      const lit = r() < 0.38;
+      gm.fillStyle = lit ? '#ffd48a' : '#1f2635';
+      gm.fillRect(x, y, 7, 7);
+      if (lit) { ge.fillStyle = `rgb(${200 + r() * 55},${150 + r() * 60},${70 + r() * 40})`; ge.fillRect(x, y, 7, 7); }
+    }
+  }
+  const mkTex = (c, srgb) => {
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 4;
+    return t;
+  };
+  return { map: mkTex(cMap, true), emissive: mkTex(cEm, true) };
+}
+
+export function createSkyline(track) {
+  const group = new THREE.Group();
+  const { map, emissive } = makeFacadeTextures();
+  const mat = new THREE.MeshStandardMaterial({
+    map, emissiveMap: emissive, emissive: 0xffffff, emissiveIntensity: 1.1,
+    roughness: 0.6, metalness: 0.2,
+  });
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0x4a505c, roughness: 0.9 });
+  let cx = 0, cz = 0;
+  for (let i = 0; i < track.N; i++) { cx += track.x[i]; cz += track.z[i]; }
+  cx /= track.N; cz /= track.N;
+  const r = rng(314);
+  // 街は太陽と反対側〜横の方角に広がる(夕日を背にした街並みが映える)
+  const count = 85;
+  for (let n = 0; n < count; n++) {
+    const clusterAngle = [0.6, 2.4, 3.9, 5.2][n % 4];
+    const ang = clusterAngle + (r() - 0.5) * 1.5;
+    const dist = 780 + r() * 360;
+    const w = 26 + r() * 40, d = 26 + r() * 40;
+    const h = 50 + Math.pow(r(), 2.2) * 230;
+    const geo = new THREE.BoxGeometry(w, h, d);
+    // 窓の大きさが同じになるよう、UVを大きさに合わせて広げる
+    const uv = geo.attributes.uv;
+    for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * (w / 60), uv.getY(k) * (h / 100));
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(cx + Math.cos(ang) * dist, h / 2 - 2, cz + Math.sin(ang) * dist);
+    m.rotation.y = r() * Math.PI;
+    group.add(m);
+    if (r() < 0.4) { // 屋上の設備
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(w * 0.4, 6, d * 0.4), roofMat);
+      roof.position.set(m.position.x, h - 2 + 3, m.position.z);
+      roof.rotation.y = m.rotation.y;
+      group.add(roof);
+    }
+    if (h > 170) { // 高いビルには赤い航空障害灯
+      const lamp = new THREE.Mesh(new THREE.SphereGeometry(1.6, 8, 6),
+        new THREE.MeshBasicMaterial({ color: 0xff3030, fog: false }));
+      lamp.position.set(m.position.x, h - 2 + 2, m.position.z);
+      group.add(lamp);
+    }
+  }
+  return group;
+}
+
+// ---------- 遠景:山並み ----------
+export function createMountains(track) {
+  const group = new THREE.Group();
+  let cx = 0, cz = 0;
+  for (let i = 0; i < track.N; i++) { cx += track.x[i]; cz += track.z[i]; }
+  cx /= track.N; cz /= track.N;
+  const r = rng(2024);
+  const layers = [
+    { dist: 2300, count: 22, h: [260, 520], top: new THREE.Color(0x6b6a92), base: new THREE.Color(0xe9b496) },
+    { dist: 1900, count: 18, h: [160, 330], top: new THREE.Color(0x57587c), base: new THREE.Color(0xe2a98d) },
+  ];
+  for (const L of layers) {
+    for (let n = 0; n < L.count; n++) {
+      const ang = (n / L.count) * Math.PI * 2 + (r() - 0.5) * 0.25;
+      const h = L.h[0] + r() * (L.h[1] - L.h[0]);
+      const rad = 260 + r() * 260;
+      const geo = new THREE.ConeGeometry(rad, h, 7, 3);
+      // 山頂に向かって色を濃く(麓は空の色になじむ)
+      const pos = geo.attributes.position;
+      const colors = new Float32Array(pos.count * 3);
+      const c = new THREE.Color();
+      for (let k = 0; k < pos.count; k++) {
+        const t = THREE.MathUtils.clamp((pos.getY(k) + h / 2) / h, 0, 1);
+        c.copy(L.base).lerp(L.top, Math.pow(t, 0.7));
+        colors[k * 3] = c.r; colors[k * 3 + 1] = c.g; colors[k * 3 + 2] = c.b;
+        // 山肌にでこぼこ
+        if (t > 0.05 && t < 0.98) {
+          pos.setX(k, pos.getX(k) * (1 + (r() - 0.5) * 0.18));
+          pos.setZ(k, pos.getZ(k) * (1 + (r() - 0.5) * 0.18));
+        }
+      }
+      geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      geo.computeVertexNormals();
+      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }));
+      m.position.set(cx + Math.cos(ang) * L.dist, h / 2 - 30, cz + Math.sin(ang) * L.dist);
+      m.rotation.y = r() * 6;
+      group.add(m);
+    }
+  }
+  return group;
+}
+
+// ---------- 観客席(スタート直線の横) ----------
+export function createGrandstand(track) {
+  const holder = new THREE.Group();
+  holder.position.set(track.x[0], 0, track.z[0]);
+  holder.rotation.y = track.heading[0];
+
+  const crowd = canvasTexture(512, 128, (g, w, h) => {
+    const r = rng(11);
+    g.fillStyle = '#2b2f3a'; g.fillRect(0, 0, w, h);
+    const cols = ['#e84545', '#f2c230', '#3b82d6', '#f4f4f4', '#2fb36b', '#ee7fb0', '#ff8a2e'];
+    for (let y = 4; y < h; y += 8) for (let x = 3; x < w; x += 7) {
+      g.fillStyle = cols[Math.floor(r() * cols.length)];
+      g.beginPath(); g.arc(x + r() * 2, y, 2.4, 0, 6.3); g.fill();
+      g.fillStyle = '#e8c9a8'; g.beginPath(); g.arc(x + r() * 2, y - 3.6, 1.6, 0, 6.3); g.fill();
+    }
+  });
+  crowd.colorSpace = THREE.SRGBColorSpace;
+  crowd.repeat.set(6, 1);
+  const fanMat = new THREE.MeshStandardMaterial({ map: crowd, roughness: 1 });
+  const concrete = new THREE.MeshStandardMaterial({ color: 0x8a8d94, roughness: 0.9 });
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0xd9dde6, roughness: 0.5, metalness: 0.3 });
+  const LEN = 96, X0 = WALL_OFFSET + 8;
+  const left = 1; // 左側(ローカル +x)
+  for (let t = 0; t < 6; t++) {
+    // 段(コンクリート)
+    const step = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.3, LEN), concrete);
+    step.position.set(left * (X0 + t * 3.0), 0.65 + t * 1.3, 8);
+    step.castShadow = true; step.receiveShadow = true;
+    holder.add(step);
+    // 観客(絵を貼った板をコース側に向けて立てる)
+    const fan = new THREE.Mesh(new THREE.PlaneGeometry(LEN, 1.25), fanMat);
+    fan.rotation.y = -Math.PI / 2;
+    fan.position.set(left * (X0 + t * 3.0 - 0.9), 1.3 + t * 1.3 + 0.62, 8);
+    holder.add(fan);
+  }
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(22, 0.5, LEN + 4), roofMat);
+  roof.position.set(left * (X0 + 8), 11.8, 8);
+  roof.castShadow = true;
+  holder.add(roof);
+  for (const z of [-38, -13, 13, 38, 54]) {
+    for (const x of [X0 - 1.5, X0 + 17]) {
+      const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.5, 11, 0.5), concrete);
+      pillar.position.set(left * x, 5.6, 8 + z);
+      holder.add(pillar);
+    }
+  }
+  return holder;
+}
+
+// ---------- 広告看板 ----------
+export function createBillboards(track) {
+  const group = new THREE.Group();
+  const texts = [
+    ['OMONMA', '#ff4d2e'], ['TURBO', '#1f6fd6'], ['SPEED OIL', '#f0b400'],
+    ['RACER', '#18a35a'], ['DRIFT', '#7a35d6'], ['MAX GRIP', '#e84a8a'],
+  ];
+  const mkTex = ([text, col]) => canvasTexture(512, 128, (g, w, h) => {
+    g.fillStyle = col; g.fillRect(0, 0, w, h);
+    g.fillStyle = 'rgba(255,255,255,0.14)';
+    for (let x = -h; x < w; x += 46) { g.beginPath(); g.moveTo(x, h); g.lineTo(x + 24, h); g.lineTo(x + 24 + h, 0); g.lineTo(x + h, 0); g.fill(); }
+    g.fillStyle = '#fff';
+    g.font = 'italic 900 78px "Arial Black", Impact, sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(text, w / 2, h / 2 + 4);
+  });
+  const textures = texts.map(mkTex);
+  textures.forEach((t) => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; });
+  const post = new THREE.MeshStandardMaterial({ color: 0x3a3f4a, roughness: 0.6, metalness: 0.5 });
+  const step = Math.round(115 / track.ds);
+  let n = 0;
+  for (let i = Math.round(60 / track.ds); i < track.N; i += step, n++) {
+    const side = n % 2 ? 1 : -1;
+    const tex = textures[n % textures.length];
+    const off = WALL_OFFSET + 5;
+    const cx = track.x[i] + track.nx[i] * side * off, cz = track.z[i] + track.nz[i] * side * off;
+    const ang = Math.atan2(-track.nx[i] * side, -track.nz[i] * side); // コース側を向く
+    const board = new THREE.Mesh(new THREE.PlaneGeometry(14, 3.5),
+      new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.18 }));
+    board.position.set(cx, 3.6, cz);
+    board.rotation.y = ang;
+    board.castShadow = true;
+    group.add(board);
+    for (const dx of [-5.5, 5.5]) {
+      const p = new THREE.Mesh(new THREE.BoxGeometry(0.3, 3.6, 0.3), post);
+      const px = cx + Math.cos(ang) * dx, pz = cz - Math.sin(ang) * dx;
+      p.position.set(px, 1.8, pz);
+      group.add(p);
+    }
+  }
   return group;
 }

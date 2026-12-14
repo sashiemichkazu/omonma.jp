@@ -8,6 +8,8 @@ import { createWorld } from './render/world.js';
 import { initInput, readDriveInput, endFrameInput, wasPressed } from './input.js';
 import { UI, fmt } from './ui.js';
 import { loadBest, saveBest } from './storage.js';
+import { GameAudio } from './audio.js';
+import { SmokeSystem, SkidMarks } from './render/effects.js';
 
 const app = document.getElementById('app');
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -41,6 +43,9 @@ for (const c of race.cars) {
   models.set(c.id, m);
 }
 const player = race.player;
+const audio = new GameAudio();
+const smoke = new SmokeSystem(scene);
+const skid = new SkidMarks(scene);
 const rig = new CameraRig(camera);
 rig.snap(player.v);
 initInput();
@@ -58,6 +63,8 @@ let resultShown = false;
 let titleSpin = 0;
 
 function beginCountdown() {
+  audio.init(race.cars.length - 1);
+  skid.clear();
   race.reset();
   rig.snap(player.v);
   rig.startIntro(3.4);
@@ -73,6 +80,7 @@ function beginCountdown() {
 
 race.on('lap', (c, n, lapTime, isBest) => {
   if (!c.isPlayer) return;
+  audio.lapBeep();
   if (best.lap == null || lapTime < best.lap) {
     best.lap = lapTime; newRecord.lap = true; saveBest(best);
   }
@@ -90,10 +98,12 @@ race.on('finish', (c) => {
   }
   saveBest(best);
   ui.toast('FINISH!', fmt(c.finishTime));
+  audio.finishFanfare();
 });
 race.on('impact', (c, strength) => {
   if (!c.isPlayer) return;
   rig.bump(Math.min(1, strength / 25));
+  audio.impact(strength);
   if (strength > 12) ui.flashRed();
 });
 
@@ -120,6 +130,7 @@ function watchPerformance(dt) {
   }
 }
 
+const sizeVec = new THREE.Vector2();
 const STEP = 1 / 120;
 let acc = 0, last = performance.now(), time = 0;
 function frame(now) {
@@ -134,14 +145,16 @@ function frame(now) {
     if (wasPressed('KeyR') || (state === 'finished' && resultShown && wasPressed('Enter'))) beginCountdown();
   }
 
+  if (wasPressed('KeyM')) ui.muteTag(audio.toggleMute());
+
   // --- 状態ごとの進行 ---
   if (state === 'countdown') {
     const T = [1.2, 2.2, 3.2, 4.2]; // 3, 2, 1, GO
     for (let k = cdShown + 1; k < T.length; k++) {
       if (stateT >= T[k]) {
         cdShown = k;
-        if (k < 3) ui.countdown(String(3 - k));
-        else { ui.countdown('GO!', true); race.start(); state = 'racing'; stateT = 0; }
+        if (k < 3) { ui.countdown(String(3 - k)); audio.countBeep(); }
+        else { ui.countdown('GO!', true); audio.goBeep(); race.start(); state = 'racing'; stateT = 0; }
       }
     }
   }
@@ -167,7 +180,10 @@ function frame(now) {
     rig.update(player.v, dt);
   }
   world.update(camera, time, player.v);
-  if (state !== 'title') ui.update(race, best, dt);
+  for (const c of race.cars) { smoke.emitForCar(c, dt); skid.updateForCar(c); }
+  smoke.update(dt, renderer.getDrawingBufferSize(sizeVec).y);
+  skid.flush();
+  if (state !== 'title') { ui.update(race, best, dt); audio.update(race, camera, dt); }
   renderer.render(scene, camera);
   endFrameInput();
   requestAnimationFrame(frame);
