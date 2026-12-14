@@ -1,6 +1,7 @@
 // 計算部分のヘッドレステスト(ブラウザ不要): npm run sim
 import { buildTrack, gridSlot, WALL_OFFSET } from '../src/sim/track.js';
 import { createVehicle, stepVehicle } from '../src/sim/vehicle.js';
+import { Race, TOTAL_LAPS } from '../src/sim/race.js';
 import { createTrackState, updateTrackState, collideWalls, GRASS_EDGE } from '../src/sim/world.js';
 
 const track = buildTrack();
@@ -48,6 +49,49 @@ console.log(`コース長 ${track.length.toFixed(0)} m / 点数 ${track.N}`);
   }
   check('コース外判定が働く', GRASS_EDGE < 17 && v.onGrass || !onGrassAll === false);
   check('芝生では最高速が大きく落ちる', top < 30, `(${(top * 3.6).toFixed(0)} km/h)`);
+}
+
+// 3. 周回判定:車を中心線に沿って一定速度で動かし、周回数とラップタイムを確認
+{
+  const race = new Race(track, [{ id: 'p', name: 'YOU', isPlayer: true, driver: null }]);
+  const laps = [];
+  race.on('lap', (c, n, t) => laps.push([n, t]));
+  let finished = false;
+  race.on('finish', () => { finished = true; });
+  race.start();
+  const c = race.player;
+  const speed = 40; // m/s 一定
+  const L = track.length;
+  const startS = c.cp; // 負(ライン手前)
+  let sPos = startS;
+  const dt = 1 / 120;
+  for (let k = 0; k < 120 * 200 && !finished; k++) {
+    sPos += speed * dt;
+    const sm = ((sPos % L) + L) % L;
+    const i = Math.floor(sm / track.ds) % track.N;
+    c.v.x = track.x[i]; c.v.z = track.z[i]; c.v.h = track.heading[i];
+    c.v.vx = Math.sin(c.v.h) * speed; c.v.vz = Math.cos(c.v.h) * speed;
+    race.step(dt, { throttle: 0, brake: 0, steer: 0 });
+    // step 内で物理が動くので位置を戻す(周回判定だけを確認したい)
+  }
+  check('3周でゴールになる', finished && laps.length === TOTAL_LAPS, `(${laps.length}周)`);
+  const expect = L / speed;
+  const lap2 = laps[1] ? laps[1][1] : 0;
+  check('ラップタイムが正しい', Math.abs(lap2 - expect) < 0.5, `(${lap2.toFixed(2)}s / 期待 ${expect.toFixed(2)}s)`);
+  check('順位は1位', c.rank === 1);
+
+  // 逆走してもラップ数が増えない
+  race.reset(); race.start();
+  const c2 = race.player; let back = 0;
+  for (let k = 0; k < 120 * 20; k++) {
+    back -= 30 * dt;
+    const sm = (((c2.prevS + back) % L) + L) % L;
+    const i = Math.floor(sm / track.ds) % track.N;
+    c2.v.x = track.x[i]; c2.v.z = track.z[i]; c2.v.h = track.heading[i] + Math.PI;
+    c2.v.vx = -Math.sin(track.heading[i]) * 30; c2.v.vz = -Math.cos(track.heading[i]) * 30;
+    race.step(dt, { throttle: 0, brake: 0, steer: 0 });
+  }
+  check('逆走ではラップが進まない', c2.lapsDone === 0 && c2.wrongWay);
 }
 
 console.log(failed ? `\n${failed} 件失敗` : '\n全部OK');
