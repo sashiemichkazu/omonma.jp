@@ -135,8 +135,9 @@ input[type=range]:focus-visible { outline: 1px solid var(--wood); outline-offset
 
 /* お届け先：下に細い線だけのセレクト */
 .sel { position: relative; }
-.sel::after { content: ""; position: absolute; right: 4px; top: 50%; width: 7px; height: 7px; border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
-.sel select { -webkit-appearance: none; appearance: none; width: 100%; border: 0; border-bottom: 1px solid var(--ink); border-radius: 0; background: transparent; color: var(--ink); font-family: inherit; font-size: var(--fs-m); padding: 10px 28px 10px 0; cursor: pointer; }
+#dest { scroll-margin-top: 120px; }
+.sel::after { content: ""; position: absolute; right: 18px; top: 50%; width: 7px; height: 7px; border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.sel select { -webkit-appearance: none; appearance: none; width: 100%; border: 1px solid var(--ink); border-radius: 0; background: transparent; color: var(--ink); font-family: inherit; font-size: var(--fs-m); padding: 14px 40px 14px 16px; cursor: pointer; }
 .sel select:focus-visible { outline: 1px solid var(--wood); outline-offset: 4px; }
 
 /* 内訳の表：行ごとに面。合計の行だけ濃く */
@@ -191,6 +192,8 @@ input[type=range]:focus-visible { outline: 1px solid var(--wood); outline-offset
 }
 .need { font-size: 1rem; line-height: 1.7; color: var(--fg-mid); }
 .need:empty { display: none; }
+.req { font-size: .9rem; font-weight: 400; letter-spacing: 0; color: var(--wood-dark); }
+.pending { display: inline-block; font-size: 1rem; font-weight: 500; line-height: 1.6; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .35em; }
 .cta-note { font-size: var(--fs-s); line-height: 1.6; color: var(--fg-mid); margin-top: 8px; text-align: center; }
 .bar .cta-note { color: rgba(237,232,220,0.85); }
 .bar-cancel { text-align: right; margin-top: -6px; padding-bottom: 12px; }
@@ -316,7 +319,7 @@ input[type=range]:focus-visible { outline: 1px solid var(--wood); outline-offset
       </section>
 
       <section class="b-ship" aria-label="お届け先">
-        <h2 class="block-title"><label for="dest">お届け先</label></h2>
+        <h2 class="block-title"><label for="dest">お届け先</label><span class="req" id="destReq">金額の表示に必要です</span></h2>
         <div class="sel"><select id="dest" autocomplete="off"><option value="">選んでください</option></select></div>
       </section>
 
@@ -720,12 +723,13 @@ function calcRows(e, g, sh){
     `<tr class="sum"><th>本体価格</th><td>${yen(e.total)}</td></tr>` +
     `<tr><th>送料</th><td>${shipTxt}</td></tr>` +
     `<tr><th>設置費</th><td>別途</td></tr>` +
-    `<tr class="total"><th>合計（税込）</th><td>${sh.dest === null ? "—" : yen(e.total + (sh.fee || 0))}</td></tr>`;
+    `<tr class="total"><th>合計（税込）</th><td>${sh.dest === null ? "お届け先を選ぶと表示" : yen(e.total + (sh.fee || 0))}</td></tr>`;
 }
 let missing = [], nudged = false;
 function renderNeed(){
   const t = !missing.length ? "" : nudged ? `${missing.join("・")}を選ぶと、先へ進めます。` : `未選択：${missing.join("、")}`;
-  $("barNeed").textContent = t; $("fNeed").textContent = t;
+  $("barNeed").textContent = nudged ? t : "";   // 固定バーでは、金額の場所の案内と重なるので「押したとき」だけ出す
+  $("fNeed").textContent = t;
 }
 
 function update(){
@@ -746,7 +750,7 @@ function update(){
   });
 
   // ---- 金額の表示：固定バー・最終確認・内訳（すべて同じ計算結果から、その場で更新） ----
-  const priceHTML = dest === null ? "—" : `<span class="about">約</span>${yen(grand)}`;   // お届け先を選ぶまでは金額を出さない
+  const priceHTML = dest === null ? `<a class="pending" href="#dest">お届け先を選ぶと表示</a>` : `<span class="about">約</span>${yen(grand)}`;   // お届け先を選ぶまでは金額を出さない
   const rows = calcRows(e, g, sh);
   const tag = dest !== null ? "送料込み" : "＋送料別";
   $("barTag").textContent = tag; $("fTag").textContent = tag;
@@ -766,6 +770,7 @@ function update(){
   if (dest === null) missing.push("お届け先");
   nudged = false;
   renderNeed();
+  $("destReq").hidden = dest !== null;   // お届け先を選んだら「金額の表示に必要です」を消す
   document.querySelectorAll(".js-go").forEach(a => a.setAttribute("aria-disabled", String(missing.length > 0)));
 
 
