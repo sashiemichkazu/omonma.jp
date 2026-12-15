@@ -404,7 +404,7 @@ input[type=range]:focus-visible { outline: 1px solid var(--wood); outline-offset
   var h=document.getElementById('header'), mb=document.getElementById('menuBtn'), last=0;
   addEventListener('scroll',function(){
     var y=scrollY;
-    h.classList.toggle('hide', y>last && y>400 && !h.classList.contains('open'));
+    h.classList.remove('hide');
     last=y;
   },{passive:true});
   function setMenu(o){h.classList.toggle('open',o);document.body.classList.toggle('menu-open',o);mb.setAttribute('aria-expanded',String(o))}
@@ -428,7 +428,7 @@ const SETTINGS = {
   grades: [              // 仕上げ名・説明・価格係数・見た目
     { name:"Daily Standard",  desc:"突板合板 × ウレタン塗装", spec:["突板合板","ウレタン塗装"], rate:1.0, color:"#d7b383", rough:0.45 },
     { name:"Solid Craft",     desc:"無垢材 × ウレタン塗装",   spec:["無垢材","ウレタン塗装","組み接ぎ"], rate:1.6, color:"#c0864f", rough:0.40 },
-    { name:"Heritage Luxury", desc:"無垢材 × 蜜蝋ワックス",   spec:["無垢材","蜜蝋ワックス","組み接ぎ"], rate:2.2, color:"#a9693a", rough:0.75 }
+    { name:"Heritage Luxury", desc:"無垢材 × 蜜蝋＋亜麻仁油ワックス",   spec:["無垢材","蜜蝋＋亜麻仁油ワックス","組み接ぎ"], rate:2.2, color:"#a9693a", rough:0.75 }
   ]
 };
 const LEG_H  = 15;   // 脚の高さ(cm)
